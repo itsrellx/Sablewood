@@ -1,0 +1,22 @@
+name: Build plugin
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, name: Windows }
+          - { os: macos-15,       name: macOS }
+          - { os: ubuntu-latest,  name: Linux }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libx11-dev libxext-dev libfreetype-dev libfontconfig1-dev
+      - run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build --config Release --target SablewoodKeys_All --parallel
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SablewoodKeys-${{ matrix.name }}
+          path: build/SablewoodKeys_artefacts/Release
